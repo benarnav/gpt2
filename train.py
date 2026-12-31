@@ -78,11 +78,9 @@ def train(model, dataloader, optimizer, loss_function, d_vocab, device) -> float
         optimizer.zero_grad()
         logits = model(inputs)
 
-        # targets = targets[:, 1:, :]
-        targets = F.one_hot(targets, num_classes=d_vocab)
         logits = logits[:, :-1, :]
 
-        loss = loss_function(logits, targets)
+        loss = loss_function(logits.reshape(-1, d_vocab), targets.reshape(-1))
 
         loss.backward()
         nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
@@ -120,11 +118,10 @@ def validate(model, dataloader, loss_function, d_vocab, device) -> float:
             targets = inputs[:, 1:]
 
             logits = model(inputs)
-            targets = F.one_hot(targets, num_classes=d_vocab)
 
             logits = logits[:, :-1, :]
 
-            loss = loss_function(logits, targets)
+            loss = loss_function(logits.reshape(-1, d_vocab), targets.reshape(-1))
             total_loss += loss.item()
             progress_bar.set_postfix({"loss": loss.item()})
 
